@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WYX LX ADMIN — Future Luxury</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070711;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      background: #7025ff;
+      filter: blur(180px);
+      opacity: .18;
+      top: -180px;
+      right: -150px;
+      pointer-events: none;
+    }
+    .layout { display: flex; min-height: 100vh; }
+    aside {
+      width: 245px;
+      padding: 28px 18px;
+      background: #0d0c19;
+      border-right: 1px solid #29213e;
+    }
+    .logo {
+      color: #eacb83;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .sub { color: #9c8abf; font-size: 10px; letter-spacing: 4px; }
+    nav { margin-top: 45px; }
+    nav a {
+      display: block;
+      color: #b8b2c9;
+      text-decoration: none;
+      padding: 15px 12px;
+      margin: 8px 0;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    nav a.active, nav a:hover {
+      color: white;
+      background: linear-gradient(90deg,#422078,#17152c);
+      border: 1px solid #7546ba;
+    }
+    main { flex: 1; padding: 30px; min-width: 0; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 35px;
+    }
+    h1 { font-size: 27px; }
+    h1 span { color: #d7b66d; }
+    .status { color: #a99dbd; font-size: 12px; margin-top: 8px; }
+    .panel {
+      background: linear-gradient(145deg,#171326,#0d0c18);
+      border: 1px solid #34264c;
+      border-radius: 17px;
+      padding: 23px;
+      box-shadow: 0 10px 40px #0005;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      gap: 18px;
+    }
+    .stat-label { color: #aaa0bb; font-size: 13px; }
+    .stat-number {
+      font-size: 30px;
+      color: #e8cb8c;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    .section { margin-top: 25px; }
+    .section h2 { font-size: 18px; margin-bottom: 17px; }
+    .welcome {
+      background: linear-gradient(110deg,#25133f,#101c36);
+      border: 1px solid #6742a1;
+      padding: 28px;
+      border-radius: 18px;
+      margin-bottom: 24px;
+    }
+    .welcome h2 { color: #f0d18f; margin-bottom: 10px; }
+    .welcome p { color: #c5bdd5; line-height: 1.6; font-size: 14px; }
+    button {
+      background: linear-gradient(100deg,#c9a45b,#f2d99b);
+      color: #17101d;
+      border: none;
+      padding: 13px 19px;
+      border-radius: 9px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.15); }
+    .login {
+      max-width: 430px;
+      margin: 12vh auto;
+      text-align: center;
+      padding: 35px 25px;
+    }
+    .login .logo { font-size: 27px; margin-bottom: 12px; }
+    .login p { color: #bdb4cc; line-height: 1.6; margin: 20px 0; }
+    #message { color: #f0cf88; margin-top: 16px; font-size: 13px; }
+    #dashboard { display: none; }
+    #loginScreen { display: block; }
+    .hidden { display: none !important; }
+    @media(max-width:750px) {
+      .layout { display: block; }
+      aside { width: 100%; padding: 20px; }
+      nav { display: flex; gap: 5px; overflow-x: auto; margin-top: 18px; }
+      nav a { white-space: nowrap; padding: 11px; }
+      main { padding: 20px 14px; }
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<section id="loginScreen" class="login">
+  <div class="logo">WYX LX STORE</div>
+  <div class="sub">FUTURE LUXURY ADMIN</div>
+  <p>Bienvenue dans votre centre de contrôle. Connectez-vous avec votre compte Google autorisé.</p>
+  <button id="googleLogin">✦ Se connecter avec Google</button>
+  <div id="message"></div>
+</section>
+
+<div id="dashboard" class="layout">
+  <aside>
+    <div class="logo">WYX LX</div>
+    <div class="sub">ADMIN CONTROL</div>
+    <nav>
+      <a href="#" class="active">◈ Tableau de bord</a>
+      <a href="#products">◇ Produits</a>
+      <a href="#orders">▣ Commandes</a>
+      <a href="#settings">⚙ Paramètres</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <h1>Bonjour, <span>Administrateur</span></h1>
+        <div class="status" id="adminEmail">Espace sécurisé WYX LX STORE</div>
+      </div>
+      <button id="logout">Déconnexion</button>
+    </header>
+
+    <div class="welcome">
+      <h2>Bienvenue dans le futur.</h2>
+      <p>Votre centre de gestion WYX LX STORE est prêt. Gérez votre boutique depuis un seul espace.</p>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="stat-label">Produits</div>
+        <div class="stat-number">—</div>
+      </div>
+      <div class="panel">
+        <div class="stat-label">Commandes</div>
+        <div class="stat-number">—</div>
+      </div>
+      <div class="panel">
+        <div class="stat-label">Ventes</div>
+        <div class="stat-number">—</div>
+      </div>
+    </div>
+
+    <div class="panel section" id="products">
+      <h2>Gestion des produits</h2>
+      <p class="status">La connexion à la base de données des produits sera activée dans la prochaine étape.</p>
+    </div>
+
+    <div class="panel section" id="orders">
+      <h2>Commandes</h2>
+      <p class="status">Le module de gestion des commandes sera ajouté prochainement.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Configuration Supabase à compléter à l'étape suivante.
+  const SUPABASE_URL = "https://soufkkqduftaqgmbhlau.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_u2r4YcY3FWpX4ce0-x-8xw_wERA4ySI";
+
+  const message = document.getElementById("message");
+  const loginScreen = document.getElementById("loginScreen");
+  const dashboard = document.getElementById("dashboard");
+
+  let supabaseClient = null;
+
+  if (SUPABASE_URL !== "TON_URL_SUPABASE" &&
+      SUPABASE_KEY !== "TA_CLE_PUBLISHABLE_SUPABASE") {
+    supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+  }
+
+  async function checkAdmin(session) {
+    if (!session || !supabaseClient) {
+      loginScreen.style.display = "block";
+      dashboard.style.display = "none";
+      return;
+    }
+
+    const { data, error } = await supabaseClient
+      .from("admins")
+      .select("email")
+      .eq("email", session.user.email)
+      .maybeSingle();
+
+    if (error || !data) {
+      await supabaseClient.auth.signOut();
+      message.textContent = "Accès refusé : compte non autorisé.";
+      loginScreen.style.display = "block";
+      dashboard.style.display = "none";
+      return;
+    }
+
+    loginScreen.style.display = "none";
+    dashboard.style.display = "flex";
+    document.getElementById("adminEmail").textContent = session.user.email;
+  }
+
+  document.getElementById("googleLogin").addEventListener("click", async () => {
+    if (!supabaseClient) {
+      message.textContent = "La configuration Supabase sera ajoutée à la prochaine étape.";
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + "/admin.html"
+      }
+    });
+
+    if (error) message.textContent = error.message;
+  });
+
+  document.getElementById("logout").addEventListener("click", async () => {
+    if (supabaseClient) await supabaseClient.auth.signOut();
+    dashboard.style.display = "none";
+    loginScreen.style.display = "block";
+  });
+
+  async function start() {
+    if (!supabaseClient) return;
+
+    const { data } = await supabaseClient.auth.getSession();
+    await checkAdmin(data.session);
+
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      setTimeout(() => checkAdmin(session), 0);
+    });
+  }
+
+  start();
+</script>
+</body>
+</html>
